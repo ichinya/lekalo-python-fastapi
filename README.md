@@ -26,7 +26,7 @@ The adapter SDK is supplied by an immutable Git dependency on [lekalo-adapter-sd
 
 ## Portable rules
 
-Select `gh/ichinya/lekalo-python-fastapi` in the component rules. The package supplies `contracts/http.json` for `http.routes/v1`. This opt-in check requires GET /health. The binding describes direct registrations in the listed entry files.
+Select `gh/ichinya/lekalo-python-fastapi` in the component rules. The package supplies `contracts/http.json` for `http.routes/v1`. This opt-in check requires GET /health. The binding describes direct registrations in the listed entry files. See the [runnable compatibility example](examples/runtime-first-check).
 
 ## Observed route evidence
 
