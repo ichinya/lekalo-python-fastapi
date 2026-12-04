@@ -1,0 +1,8 @@
+schema: lekalo/runtime-config/v1
+components:
+  api:
+    path: app
+    target_version: "3.13"
+    runtime: gh/ichinya/lekalo-python#45ba8b896dd3f86b66762bb58f5ae35c30010226
+    rules:
+      - gh/ichinya/lekalo-python-fastapi#1d31bb9b7e44de78a00eca410ec821981099dcb9

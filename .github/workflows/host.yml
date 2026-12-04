@@ -78,6 +78,23 @@ jobs:
           export LEKALO_PYTHON_ADAPTER_BIN="$(node -p 'require("node:path").join(process.env.PYTHON_RUNTIME,"target/debug/lekalo-target-python"+(process.platform==="win32"?".exe":""))')"
           node --test "$python_root/tests/fastapi.test.mjs"
           node scripts/test-public-fastapi-scan.mjs --validate-contracts
+      - name: Check out CPython 3.13.5 for the portable runtime example
+        if: runner.os == 'Linux'
+        uses: actions/checkout@v7
+        with:
+          repository: python/cpython
+          ref: 6cb20a219a860eaf687b2d968b41c480c7461909
+          path: .ci/cpython
+          persist-credentials: false
+      - name: Check the published and candidate rules with the pinned Python runtime
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          # The confined runtime can read /usr. Install the interpreter and its stdlib there.
+          prefix=/usr/local/lekalo-ci-python
+          sudo install -d -o "$(id -un)" "$prefix"
+          (cd .ci/cpython && ./configure --prefix="$prefix" --without-ensurepip && make -j2 && make install)
+          PATH="$prefix/bin:$PATH" node --test .ci/candidate/tests/portable-runtime.test.mjs
       - name: Remove the CI-only AppArmor launcher prerequisite
         if: always() && runner.os == 'Linux'
         timeout-minutes: 1
