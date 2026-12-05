@@ -1,3 +1,0 @@
-[workspace]
-members = ["crates/lekalo-python-fastapi"]
-resolver = "2"

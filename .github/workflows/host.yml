@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@ebe6ce17bd948d52850fb1a600e07a1ddbee7062
         with:
-          host: 9eb07ce8f21f96a9a160d382ac6280b9fa0fbcbe
+          host: 6bf1bba7431f6c338874a8c308ceac71543664e3
       - name: Provision pinned external integration packages
         run: node scripts/external-tool.mjs --provision
       - name: Use physical temporary paths for synthetic project fixtures
@@ -67,16 +67,20 @@ jobs:
       - name: Verify the Linux namespace backend before adapter probes
         if: runner.os == 'Linux'
         run: /usr/bin/bwrap --unshare-all --ro-bind / / --dev /dev --proc /proc /bin/true
-      - name: Run the public scan with the candidate provider
+      - name: Check out the Python scanner
+        uses: actions/checkout@v7
+        with:
+          repository: ichinya/lekalo-python
+          ref: 05331a00b6dc62b4b1964da32ca0078b8f9409c5
+          path: .ci/python-scanner
+          persist-credentials: false
+      - name: Check the candidate evidence package with the pinned Python scanner
+        env:
+          LEKALO_AJV_NODE_PATH: ${{ runner.temp }}/lekalo-ajv-8.20.0/node_modules
+          LEKALO_FASTAPI_EVIDENCE_PACKAGE: ${{ github.workspace }}/.ci/candidate/evidence
+          LEKALO_PYTHON_ADAPTER_BIN: ${{ github.workspace }}/.ci/python-scanner/target/debug/lekalo-target-python${{ runner.os == 'Windows' && '.exe' || '' }}
         run: |
-          export LEKALO_AJV_NODE_PATH="$(node -p 'require("node:path").join(process.env.RUNNER_TEMP,"lekalo-ajv-8.20.0/node_modules")')"
-          git clone --local --no-hardlinks tests/external/lekalo-python "$RUNNER_TEMP/python-runtime"
-          python_root="$RUNNER_TEMP/python-runtime"
-          export PYTHON_RUNTIME="$python_root"
-          node -e 'const fs=require("node:fs"), path=require("node:path"), file=path.join(process.env.PYTHON_RUNTIME,"Cargo.toml"), original=fs.readFileSync(file,"utf8"), text=original.replace(/^lekalo-python-fastapi = .*$/m,"lekalo-python-fastapi = { path = "+JSON.stringify(path.resolve(".ci/candidate/crates/lekalo-python-fastapi").split(path.sep).join("/"))+" }"); if(text===original) throw Error("missing provider dependency"); fs.writeFileSync(file,text)'
-          cargo build --manifest-path "$python_root/Cargo.toml"
-          export LEKALO_PYTHON_ADAPTER_BIN="$(node -p 'require("node:path").join(process.env.PYTHON_RUNTIME,"target/debug/lekalo-target-python"+(process.platform==="win32"?".exe":""))')"
-          node --test "$python_root/tests/fastapi.test.mjs"
+          cargo build --locked --manifest-path .ci/python-scanner/Cargo.toml
           node scripts/test-public-fastapi-scan.mjs --validate-contracts
       - name: Check out CPython 3.13.5 for the portable runtime example
         if: runner.os == 'Linux'
