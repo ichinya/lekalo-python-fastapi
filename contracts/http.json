@@ -12,6 +12,9 @@
         "app/main.py"
       ],
       "constructor": "fastapi.FastAPI",
+      "routers": [
+        "fastapi.APIRouter"
+      ],
       "methods": {
         "get": "GET",
         "post": "POST",
