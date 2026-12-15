@@ -37,7 +37,7 @@ for (const candidate of [false, true]) {
       return JSON.parse(exit === 0 ? result.stdout : result.stderr);
     }
     const locked = run(['lock']).lock.components.api;
-    assert.equal(locked.runtime.package.revision, '45ba8b896dd3f86b66762bb58f5ae35c30010226');
+    assert.equal(locked.runtime.package.revision, 'b412fa8b822652c0fd31bfd5e90291ba9c8c86d7');
     assert.equal(locked.runtime.package.manifest.version, '0.2.0');
     if (!candidate) {
       assert.equal(locked.rules[0].revision, releaseRules.split('#')[1]);
