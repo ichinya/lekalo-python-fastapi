@@ -6,5 +6,16 @@
   "files": [
     "contracts/http.json"
   ],
-  "rules": "contracts/http.json"
+  "rules": "contracts/http.json",
+  "compatibility": {
+    "runtimes": [
+      {
+        "id": "lekalo-python",
+        "version": ">=0.2.0, <1.0.0"
+      }
+    ],
+    "bindings": [
+      "python.decorated-object/v1"
+    ]
+  }
 }
