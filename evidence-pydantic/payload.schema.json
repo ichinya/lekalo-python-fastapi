@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pydantic v2 static schema and handler binding evidence",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/modelPayload"
+    },
+    {
+      "$ref": "#/$defs/handlerBindingPayload"
+    }
+  ],
+  "$defs": {
+    "nativeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
+    "logicalPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
+    "scalarLiteral": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 1024
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scalarDefault": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 1024
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ]
+    },
+    "limitation": {
+      "enum": [
+        "no-runtime-validation",
+        "pydantic-v2-static-subset",
+        "validators-uninterpreted"
+      ]
+    },
+    "typeExpr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "primitive",
+            "strict"
+          ],
+          "properties": {
+            "kind": {
+              "const": "primitive"
+            },
+            "primitive": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean",
+                "bytes",
+                "null",
+                "date",
+                "datetime",
+                "time",
+                "timedelta",
+                "uuid",
+                "decimal"
+              ]
+            },
+            "strict": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "literal"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/scalarLiteral"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "enum_native",
+            "enum_name",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "enum"
+            },
+            "enum_native": {
+              "$ref": "#/$defs/nativeId"
+            },
+            "enum_name": {
+              "$ref": "#/$defs/identifier"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/scalarLiteral"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "model_native",
+            "model_name"
+          ],
+          "properties": {
+            "kind": {
+              "const": "model"
+            },
+            "model_native": {
+              "$ref": "#/$defs/nativeId"
+            },
+            "model_name": {
+              "$ref": "#/$defs/identifier"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "item"
+          ],
+          "properties": {
+            "kind": {
+              "const": "list"
+            },
+            "item": {
+              "$ref": "#/$defs/typeExpr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "key",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "dict"
+            },
+            "key": {
+              "$ref": "#/$defs/typeExpr"
+            },
+            "value": {
+              "$ref": "#/$defs/typeExpr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "variants"
+          ],
+          "properties": {
+            "kind": {
+              "const": "union"
+            },
+            "variants": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/typeExpr"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "unknown"
+            }
+          }
+        }
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "gt": {
+          "type": "number"
+        },
+        "ge": {
+          "type": "number"
+        },
+        "lt": {
+          "type": "number"
+        },
+        "le": {
+          "type": "number"
+        },
+        "multiple_of": {
+          "type": "number"
+        }
+      }
+    },
+    "fieldSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "nullable",
+        "required",
+        "strict",
+        "default_kind"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "$ref": "#/$defs/typeExpr"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "strict": {
+          "type": "boolean"
+        },
+        "default_kind": {
+          "enum": [
+            "none",
+            "literal",
+            "literal-none",
+            "default-factory",
+            "dynamic"
+          ]
+        },
+        "default_value": {
+          "$ref": "#/$defs/scalarDefault"
+        },
+        "alias": {
+          "$ref": "#/$defs/identifier"
+        },
+        "validation_alias": {
+          "$ref": "#/$defs/identifier"
+        },
+        "serialization_alias": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "constraints": {
+          "$ref": "#/$defs/constraints"
+        }
+      }
+    },
+    "modelPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "model_native",
+        "name",
+        "bases",
+        "definition_path",
+        "definition_line",
+        "strict",
+        "fields",
+        "limitations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "model"
+        },
+        "model_native": {
+          "$ref": "#/$defs/nativeId"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "bases": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/nativeId"
+          }
+        },
+        "definition_path": {
+          "$ref": "#/$defs/logicalPath"
+        },
+        "definition_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "strict": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/fieldSpec"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/limitation"
+          }
+        }
+      }
+    },
+    "handlerBindingPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "handler_native",
+        "direction",
+        "source",
+        "schema",
+        "model_natives",
+        "binding_path",
+        "binding_line",
+        "limitations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "handler-binding"
+        },
+        "handler_native": {
+          "$ref": "#/$defs/nativeId"
+        },
+        "direction": {
+          "enum": [
+            "input",
+            "output"
+          ]
+        },
+        "source": {
+          "enum": [
+            "parameter",
+            "return-annotation",
+            "response-model"
+          ]
+        },
+        "parameter_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "schema": {
+          "$ref": "#/$defs/typeExpr"
+        },
+        "model_natives": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/nativeId"
+          }
+        },
+        "binding_path": {
+          "$ref": "#/$defs/logicalPath"
+        },
+        "binding_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/limitation"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,7 @@
 [
   "scripts/test-public-fastapi-scan.mjs",
-  "tests/fixtures/python-scan/fastapi"
+  "scripts/test-public-pydantic-scan.mjs",
+  "scripts/test-pydantic-oracle.py",
+  "tests/fixtures/python-scan/fastapi",
+  "tests/fixtures/python-scan/pydantic"
 ]
