@@ -154,11 +154,21 @@ def assert_model_matches_oracle(cls: type[pydantic.BaseModel], static_payload: d
             f"{model_name}.{field_name}: strict {sf['strict']!r} != {oracle_field_strict!r}"
         )
 
-        # Alias & description parity
+        # Alias & description parity (in Pydantic v2, `alias` also populates validation_alias and serialization_alias)
         assert sf.get("alias") == field_info.alias, f"{model_name}.{field_name}: alias mismatch"
-        if isinstance(field_info.validation_alias, str):
-            assert sf.get("validation_alias") == field_info.validation_alias
-        assert sf.get("serialization_alias") == field_info.serialization_alias
+        effective_val_alias = (
+            sf.get("validation_alias") if sf.get("validation_alias") is not None else sf.get("alias")
+        )
+        effective_ser_alias = (
+            sf.get("serialization_alias") if sf.get("serialization_alias") is not None else sf.get("alias")
+        )
+        if isinstance(field_info.validation_alias, str) or field_info.validation_alias is None:
+            assert effective_val_alias == field_info.validation_alias, (
+                f"{model_name}.{field_name}: validation_alias {effective_val_alias!r} != {field_info.validation_alias!r}"
+            )
+        assert effective_ser_alias == field_info.serialization_alias, (
+            f"{model_name}.{field_name}: serialization_alias {effective_ser_alias!r} != {field_info.serialization_alias!r}"
+        )
         assert sf.get("description") == field_info.description
 
         # Nullability, primitive/enum/literal/nested/list types, and Field constraints vs model_json_schema
