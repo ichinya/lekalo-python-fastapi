@@ -1,0 +1,15 @@
+schema_version: "0.2.16"
+definitions:
+  - id: billing.order_id
+    kind: scalar
+    version: 1
+    base: string
+  - id: billing.handlers.create_order
+    kind: entity
+    version: 1
+    fields:
+      - name: id
+        type: billing.order_id
+        required: true
+    identity:
+      - id

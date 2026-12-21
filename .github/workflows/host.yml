@@ -75,17 +75,19 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ichinya/lekalo-python
-          ref: 05331a00b6dc62b4b1964da32ca0078b8f9409c5
+          ref: 7d423fb0dea2759ac421e86551f8a38c7f61dd0e
           path: .ci/python-scanner
           persist-credentials: false
-      - name: Check the candidate evidence package with the pinned Python scanner
+      - name: Check the candidate evidence packages with the pinned Python scanner
         env:
           LEKALO_AJV_NODE_PATH: ${{ runner.temp }}/lekalo-ajv-8.20.0/node_modules
           LEKALO_FASTAPI_EVIDENCE_PACKAGE: ${{ github.workspace }}/.ci/candidate/evidence
+          LEKALO_PYDANTIC_EVIDENCE_PACKAGE: ${{ github.workspace }}/.ci/candidate/evidence-pydantic
           LEKALO_PYTHON_ADAPTER_BIN: ${{ github.workspace }}/.ci/python-scanner/target/debug/lekalo-target-python${{ runner.os == 'Windows' && '.exe' || '' }}
         run: |
           cargo build --locked --manifest-path .ci/python-scanner/Cargo.toml
           node scripts/test-public-fastapi-scan.mjs --validate-contracts
+          node scripts/test-public-pydantic-scan.mjs --validate-contracts
       - name: Check out CPython 3.13.5 for the portable runtime example
         if: runner.os == 'Linux'
         uses: actions/checkout@v7
@@ -103,6 +105,18 @@ jobs:
           sudo install -d -o "$(id -un)" "$prefix"
           (cd .ci/cpython && ./configure --prefix="$prefix" --without-ensurepip && make -j2 && make install)
           PATH="$prefix/bin:$PATH" node --test .ci/candidate/tests/portable-runtime.test.mjs
+      - name: Set up Python 3.13 for the bounded Pydantic v2 oracle (test harness only)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify static Pydantic v2 evidence against the pinned Pydantic oracle
+        env:
+          LEKALO_PYTHON_ADAPTER_BIN: ${{ github.workspace }}/.ci/python-scanner/target/debug/lekalo-target-python${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: |
+          set -euo pipefail
+          oracle_dir="$RUNNER_TEMP/lekalo-pydantic-oracle"
+          python -m pip install --target "$oracle_dir" --no-cache-dir --quiet pydantic==2.11.4
+          PYTHONPATH="$oracle_dir" python -B scripts/test-pydantic-oracle.py --expected-pydantic-version 2.11.4
       - name: Remove the CI-only AppArmor launcher prerequisite
         if: always() && runner.os == 'Linux'
         timeout-minutes: 1
