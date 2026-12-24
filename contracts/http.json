@@ -4,14 +4,13 @@
     "http.routes/v1"
   ],
   "bindings": {
-    "python.decorated-object/v1": {
+    "python.decorated-routes/v2": {
       "capability": "http.routes/v1",
       "fact": "routes",
       "files": [
         "main.py",
         "app/main.py"
       ],
-      "constructor": "fastapi.FastAPI",
       "routers": [
         "fastapi.APIRouter"
       ],
@@ -22,7 +21,18 @@
         "patch": "PATCH",
         "delete": "DELETE",
         "options": "OPTIONS"
-      }
+      },
+      "constructors": [
+        "fastapi.FastAPI"
+      ],
+      "include_method": "include_router",
+      "unsupported_decorators": [
+        "api_route"
+      ],
+      "unsupported_registrations": [
+        "add_api_route",
+        "add_route"
+      ]
     }
   },
   "checks": [

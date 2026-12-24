@@ -1,5 +1,5 @@
 {
-  "runtime": "gh/ichinya/lekalo-python#b412fa8b822652c0fd31bfd5e90291ba9c8c86d7",
+  "runtime": "gh/ichinya/lekalo-python#a9f4684d187df97f16238aa56607d3f3f1971a0d",
   "path": "main.py",
   "valid": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/health')\ndef health(): pass",
   "invalid": "from fastapi import FastAPI\napp = FastAPI()"
