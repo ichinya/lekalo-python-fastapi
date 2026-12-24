@@ -8,10 +8,12 @@ import { fileURLToPath } from 'node:url';
 
 const example = fileURLToPath(new URL('../examples/runtime-first-check/', import.meta.url));
 const rulesRoot = fileURLToPath(new URL('../', import.meta.url));
+const oldRuntime = 'gh/ichinya/lekalo-python#b412fa8b822652c0fd31bfd5e90291ba9c8c86d7';
+const candidateRuntime = JSON.parse(readFileSync(join(rulesRoot, 'test/portable-contract.json'), 'utf8')).runtime;
 const releaseRules = 'gh/ichinya/lekalo-python-fastapi#1d31bb9b7e44de78a00eca410ec821981099dcb9';
 
 for (const candidate of [false, true]) {
-  test(candidate ? 'working-tree FastAPI rules with the pinned Python runtime'
+  test(candidate ? 'working-tree v2 FastAPI rules with the pinned v2 Python runtime'
                  : 'published FastAPI example with the pinned Python runtime', t => {
     const scratch = mkdtempSync(join(tmpdir(), 'fastapi-compat-'));
     t.after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -21,7 +23,9 @@ for (const candidate of [false, true]) {
     let config = readFileSync(settings, 'utf8');
     assert(config.includes(releaseRules));
     if (candidate) {
-      config = config.replace(releaseRules, JSON.stringify('path:' + rulesRoot));
+      assert.match(candidateRuntime, /^gh\/ichinya\/lekalo-python#[0-9a-f]{40}$/);
+      config = config.replace(releaseRules, JSON.stringify('path:' + rulesRoot))
+                     .replace(oldRuntime, candidateRuntime);
       writeFileSync(settings, config);
     }
     const env = { ...process.env, LEKALO_PACKAGE_HOME: join(scratch, 'cache') };
@@ -37,8 +41,9 @@ for (const candidate of [false, true]) {
       return JSON.parse(exit === 0 ? result.stdout : result.stderr);
     }
     const locked = run(['lock']).lock.components.api;
-    assert.equal(locked.runtime.package.revision, 'b412fa8b822652c0fd31bfd5e90291ba9c8c86d7');
-    assert.equal(locked.runtime.package.manifest.version, '0.2.0');
+    assert.equal(locked.runtime.package.revision, (candidate ? candidateRuntime : oldRuntime).split('#')[1]);
+    assert.equal(locked.runtime.package.manifest.version, candidate ? '0.3.2' : '0.2.0');
+    if (candidate) assert.equal(locked.rules[0].manifest.version, '0.3.0');
     if (!candidate) {
       assert.equal(locked.rules[0].revision, releaseRules.split('#')[1]);
       assert.equal(locked.rules[0].manifest.version, '0.2.0');
@@ -56,6 +61,17 @@ for (const candidate of [false, true]) {
     const [violation] = run(check, 1).diagnostics;
     assert.equal(violation.id, 'runtime.rule-failed');
     assert.equal(violation.data.rule, 'health-route');
+
+    if (candidate) {
+      // The old release remains valid for old rules, but must refuse the new
+      // binding rather than quietly ignore the descriptor's v2 fields.
+      const lockFile = join(project, 'lekalo.runtime.lock');
+      const before = readFileSync(lockFile);
+      writeFileSync(settings, config.replace(candidateRuntime, oldRuntime));
+      assert.equal(run(['lock'], 5).diagnostics[0].data.detail, 'rules-runtime-incompatible');
+      assert.deepEqual(readFileSync(lockFile), before);
+      writeFileSync(settings, config);
+    }
 
     const stub = join(scratch, 'declarations-only.mjs');
     writeFileSync(stub, `import { readFileSync } from 'node:fs';
