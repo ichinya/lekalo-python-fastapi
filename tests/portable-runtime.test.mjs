@@ -42,7 +42,7 @@ for (const candidate of [false, true]) {
     }
     const locked = run(['lock']).lock.components.api;
     assert.equal(locked.runtime.package.revision, (candidate ? candidateRuntime : oldRuntime).split('#')[1]);
-    assert.equal(locked.runtime.package.manifest.version, candidate ? '0.3.2' : '0.2.0');
+    assert.equal(locked.runtime.package.manifest.version, candidate ? '0.3.3' : '0.2.0');
     if (candidate) assert.equal(locked.rules[0].manifest.version, '0.3.0');
     if (!candidate) {
       assert.equal(locked.rules[0].revision, releaseRules.split('#')[1]);
@@ -51,13 +51,29 @@ for (const candidate of [false, true]) {
     run(['lock', '--offline']);
     const check = ['check', '--component', 'api'];
     run(check);
-    const { contract } = run(['export', '--component', 'api', '--package', 'lekalo-python-fastapi', '--rule', 'health-route']);
+    const exportRule = ['export', '--component', 'api', '--package', 'lekalo-python-fastapi', '--rule', 'health-route'];
+    const { contract } = run(exportRule);
     assert.equal(contract.rule, 'health-route');
     assert.equal(contract.package, 'lekalo-python-fastapi');
     assert.deepEqual(contract.fact.routes, [{ method: 'GET', path: '/health' }]);
 
     const source = join(project, 'app', 'main.py');
-    writeFileSync(source, readFileSync(source, 'utf8').replace('/health', '/ready'));
+    const original = readFileSync(source, 'utf8');
+    if (candidate) {
+      const lockPath = join(project, 'lekalo.runtime.lock');
+      const pins = readFileSync(lockPath);
+      for (const path of ['health', '//health', '/health/']) {
+        writeFileSync(source, original.replace('/health', path));
+        for (const operation of [check, exportRule]) {
+          const refusal = run(operation, 1);
+          assert.equal(refusal.diagnostics[0].id, 'runtime.rule-failed', path);
+          assert.equal(refusal.diagnostics[0].data.rule, 'health-route', path);
+          assert.equal(refusal.contract, undefined, path);
+        }
+        assert.deepEqual(readFileSync(lockPath), pins);
+      }
+    }
+    writeFileSync(source, original.replace('/health', '/ready'));
     const [violation] = run(check, 1).diagnostics;
     assert.equal(violation.id, 'runtime.rule-failed');
     assert.equal(violation.data.rule, 'health-route');
