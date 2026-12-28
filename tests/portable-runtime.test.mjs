@@ -43,7 +43,7 @@ for (const candidate of [false, true]) {
     const locked = run(['lock']).lock.components.api;
     assert.equal(locked.runtime.package.revision, (candidate ? candidateRuntime : oldRuntime).split('#')[1]);
     assert.equal(locked.runtime.package.manifest.version, candidate ? '0.3.3' : '0.2.0');
-    if (candidate) assert.equal(locked.rules[0].manifest.version, '0.3.0');
+    if (candidate) assert.equal(locked.rules[0].manifest.version, '0.3.1');
     if (!candidate) {
       assert.equal(locked.rules[0].revision, releaseRules.split('#')[1]);
       assert.equal(locked.rules[0].manifest.version, '0.2.0');

@@ -21,11 +21,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@ebe6ce17bd948d52850fb1a600e07a1ddbee7062
+      - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@7763f4e57da0ecb553bc9226d34394155cfff5bb
         with:
-          host: aad157638c0575e1dcea0da0bd13dffe0f1835d2
+          host: 806db45f04470cc8069e4a63722e4d9869f60982
+          node: 'true'
       - name: Provision pinned external integration packages
-        run: node scripts/external-tool.mjs --provision
+        run: lekalo-external-tool --provision
       - name: Use physical temporary paths for synthetic project fixtures
         run: |
           node --input-type=module <<'NODE'
@@ -46,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/external-tool.mjs --build-services
+          lekalo-external-tool --build-services
           cargo build --locked -p lekalo-cli --bins
           node -e 'const p=require("node:path"), fs=require("node:fs"), ext=process.platform==="win32"?".exe":""; for(const [k,n] of [["LEKALO_BIN","lekalo"],["LEKALO_DEBUG_BIN","lekalo"],["LEKALO_SDK_ORACLE","adapter-sdk-oracle"]]) fs.appendFileSync(process.env.GITHUB_ENV,k+"="+p.resolve("target/debug/"+n+ext)+"\n")'
       - name: Provision exact Ajv 8.20.0 outside the checkout (issues #32, #48)
@@ -75,7 +76,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ichinya/lekalo-python
-          ref: 7d423fb0dea2759ac421e86551f8a38c7f61dd0e
+          ref: 6af904b06fda6e39da6782ec40dd7e8a81415c03
           path: .ci/python-scanner
           persist-credentials: false
       - name: Check the candidate evidence packages with the pinned Python scanner

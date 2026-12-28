@@ -6,12 +6,13 @@
 
 Select `gh/ichinya/lekalo-python-fastapi` in the component rules. The package supplies `contracts/http.json` for `http.routes/v1`. This opt-in check requires GET /health. The binding describes direct registrations in the listed entry files. See the [runnable compatibility example](examples/runtime-first-check).
 
-## Explicit route provider (0.3.0)
+## Explicit route provider (0.3.1)
 
 This root package uses the strict, data-only, versioned
 `python.decorated-routes/v2` descriptor with explicit router and registration
 syntax rather than legacy defaults. Select its immutable Git revision
-with a Python runtime supporting v2 (>=0.3.2), pinned to an exact revision.
+with `lekalo-python` >=0.3.3 and <1.0.0, pinned to an exact revision.
+This preserves literal route paths and rejects routes registered after inclusion.
 Previous v1 packages remain available at their immutable Git revisions;
 the published example deliberately still tests the 0.2.0 pair.
 The new package provides the same health route rule and does not replace

@@ -2,5 +2,26 @@
   "runtime": "gh/ichinya/lekalo-python#6af904b06fda6e39da6782ec40dd7e8a81415c03",
   "path": "main.py",
   "valid": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/health')\ndef health(): pass",
-  "invalid": "from fastapi import FastAPI\napp = FastAPI()"
+  "invalid": "from fastapi import FastAPI\napp = FastAPI()",
+  "cases": [
+    {
+      "source": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('health')\ndef health(): pass",
+      "reject": "runtime.rule-failed"
+    },
+    {
+      "source": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('//health')\ndef health(): pass",
+      "reject": "runtime.rule-failed"
+    },
+    {
+      "source": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/health/')\ndef health(): pass",
+      "reject": "runtime.rule-failed"
+    },
+    {
+      "source": "from fastapi import FastAPI, APIRouter\napp = FastAPI()\nr = APIRouter()\napp.include_router(r)\n@r.get('/health')\ndef health(): pass",
+      "reject": "runtime.refused"
+    }
+  ],
+  "incompatible": [
+    "gh/ichinya/lekalo-python#8e419887f529fef35219f1a05ae7db7934242fc1"
+  ]
 }
