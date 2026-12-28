@@ -105,7 +105,7 @@ jobs:
           prefix=/usr/local/lekalo-ci-python
           sudo install -d -o "$(id -un)" "$prefix"
           (cd .ci/cpython && ./configure --prefix="$prefix" --without-ensurepip && make -j2 && make install)
-          PATH="$prefix/bin:$PATH" node --test .ci/candidate/tests/portable-runtime.test.mjs
+          PATH="$prefix/bin:$PATH" python3 -B .ci/candidate/tests/test_portable_runtime.py
       - name: Set up Python 3.13 for the bounded Pydantic v2 oracle (test harness only)
         uses: actions/setup-python@v5
         with:

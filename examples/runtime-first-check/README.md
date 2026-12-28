@@ -36,7 +36,7 @@ To check changes to this rules package, run the integration test from the
 package root. Set `LEKALO_BIN` to an absolute path when the CLI is outside PATH.
 
 ```sh
-node --test tests/portable-runtime.test.mjs
+python3 -B tests/test_portable_runtime.py
 ```
 
 The test exercises the published example and then selects rules from the
